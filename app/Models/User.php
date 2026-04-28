@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-
+use App\Actions\SendEmailVerificationNotification;
 use App\Casts\AsAddress;
 use App\Casts\AsEmail;
 use App\Enums\UserType;
 use App\Values\Address;
 use App\Values\Email;
 use Carbon\CarbonImmutable;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -22,10 +22,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Override;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 
 /**
- * @template TProfile of EmployerProfile|JobSeekerProfile
+ * @template-covariant TProfile of EmployerProfile|JobSeekerProfile
  *
  * Represents an application user account.
  *
@@ -45,7 +46,7 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
  * @method static Builder<self<EmployerProfile|JobSeekerProfile>> unverified() Scope the query to only include users with an unverified email address.
  * @method static Builder<self<EmployerProfile|JobSeekerProfile>> verified() Scope the query to only include users with a verified email address.
  */
-final class User extends Authenticatable implements JWTSubject
+final class User extends Authenticatable implements JWTSubject, MustVerifyEmail
 {
     /**
      * @use HasFactory<\Database\Factories\UserFactory>
@@ -105,6 +106,17 @@ final class User extends Authenticatable implements JWTSubject
     public function getJWTCustomClaims(): array
     {
         return [];
+    }
+
+    public function getEmailForVerification()
+    {
+        return (string) $this->email;
+    }
+
+    #[Override]
+    public function sendEmailVerificationNotification(): void
+    {
+        resolve(SendEmailVerificationNotification::class)->execute($this);
     }
 
     /**
