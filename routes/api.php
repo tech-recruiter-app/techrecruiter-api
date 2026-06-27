@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use App\Http\Controllers\AuthenticationController;
 use App\Http\Controllers\EmailVerificationController;
+use App\Http\Controllers\JobApplicationController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\UserController;
+use App\Models\JobApplication;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => response()->json(['message' => 'API Works']));
@@ -36,4 +38,8 @@ Route::controller(EmailVerificationController::class)->middleware('auth')->can('
 Route::controller(PasswordResetController::class)->middleware('guest')->group(function (): void {
     Route::post('/password-reset-requests', 'requestPasswordReset')->middleware('throttle:6,1')->name('password.request');
     Route::post('/passwords', 'resetPassword')->name('password.reset');
+});
+
+Route::controller(JobApplicationController::class)->prefix('applications')->middleware('auth')->group(function (): void {
+    Route::post('/', 'store')->can('create', JobApplication::class)->name('job-applications.store');
 });
