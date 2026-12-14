@@ -27,19 +27,19 @@ final readonly class Address implements Arrayable, JsonSerializable
         public ?string $street = null,
         public ?string $postalCode = null
     ) {
-        if (! preg_match('/^[\p{L}\s\'-]{2,}$/u', $country)) {
+        if (! $this->hasMinimumLetterCount($country, 2)) {
             throw new InvalidAddress(
                 "Invalid country name given: $country",
                 InvalidAddress::INVALID_COUNTRY
             );
         }
-        if (isset($administrativeArea) && ! preg_match('/^[\p{L}\s\'-]{2,}$/u', $administrativeArea)) {
+        if (isset($administrativeArea) && ! $this->hasMinimumLetterCount($administrativeArea, 2)) {
             throw new InvalidAddress(
                 "Invalid administrative area name given: $administrativeArea",
                 InvalidAddress::INVALID_ADMINISTRATIVE_AREA
             );
         }
-        if (! preg_match('/^[\p{L}\s\'-]{3,}$/u', $municipality)) {
+        if (! $this->hasMinimumLetterCount($municipality, 3)) {
             throw new InvalidAddress(
                 "Invalid municipality name given: $municipality",
                 InvalidAddress::INVALID_MUNICIPALITY
@@ -76,5 +76,10 @@ final readonly class Address implements Arrayable, JsonSerializable
     public function jsonSerialize(): mixed
     {
         return $this->toArray();
+    }
+
+    private function hasMinimumLetterCount(string $string, int $minimumCount): bool
+    {
+        return preg_match('/^(?=(?:[\s\'-]*\p{L}){'.$minimumCount.'})[\p{L}\s\'-]+$/u', $string) === 1;
     }
 }
