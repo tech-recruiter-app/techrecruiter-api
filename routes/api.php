@@ -41,5 +41,6 @@ Route::controller(PasswordResetController::class)->middleware('guest')->group(fu
 });
 
 Route::controller(JobApplicationController::class)->prefix('applications')->middleware('auth')->group(function (): void {
+    Route::get('/', 'index')->can('view-any', JobApplication::class)->name('job-applications.index');
     Route::post('/', 'store')->can('create', JobApplication::class)->name('job-applications.store');
 });
